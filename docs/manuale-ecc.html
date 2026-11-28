@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manuale ECC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: reference manual to scan and search
+   IDEA a precision instrument's parts catalogue: every component measured, labelled, findable
+   PICTURE three long scales (skill, comandi, agenti) split by category, each segment a filter
+   COLOUR aluminium ground, black ink, orange pointer for the active selection
+   TYPE Geist 500 + Geist, Geist Mono for slash names
+   LAYOUT laptop: title + figure across the top, sticky search, entries in two columns; phone: stacked, one column */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#ececee);--mute:light-dark(#55585e,#9a9da3);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--accs:light-dark(#fff0e8,#3a1d10);
+--c1:light-dark(#2b2d31,#d7d9dc);--c2:light-dark(#5b6069,#a9adb4);--c3:light-dark(#8a8f98,#7d828a);--c4:light-dark(#b3b7bd,#5a5e65)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-weight:600;font-size:24px;letter-spacing:-.01em;margin:0 0 10px}
+.lede{max-width:66ch;color:var(--mute);margin:0}
+.lede b{color:var(--ink);font-weight:500}
+.head{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.head{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:end}}
+.scales{display:grid;gap:18px}
+.scale .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.scale .lab b{font-weight:600;font-size:17px}
+.scale .lab span{font:500 28px/1 Geist;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:34px;gap:2px}
+.seg{border:0;padding:0;cursor:pointer;background:var(--c1);color:var(--bg);font:500 13px Geist;white-space:nowrap;overflow:hidden;text-overflow:clip;transition:background .15s}
+.seg:nth-child(4n+2){background:var(--c2)}.seg:nth-child(4n+3){background:var(--c3)}.seg:nth-child(4n){background:var(--c4);color:var(--ink)}
+.seg:hover,.seg:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.seg.on{background:var(--acc)!important;color:#fff!important}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--mute)}
+.legend button{all:unset;cursor:pointer}.legend button:hover{color:var(--ink)}.legend button.on{color:var(--acc);font-weight:500}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.tools{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:flex;border:1px solid var(--line);background:var(--panel)}
+.tabs button{all:unset;cursor:pointer;padding:10px 14px;font-weight:500;font-size:15px;min-height:24px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+#q{flex:1 1 220px;font:16px Geist;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+#q:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.count{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.clear{all:unset;cursor:pointer;color:var(--acc);font-size:14px;font-weight:500}
+.how{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:4px}
+.how div{background:var(--panel);border:1px solid var(--line);padding:16px}
+.how h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.how p{margin:0;font-size:15px;color:var(--mute)}
+.how code,.cmd{font-family:'Geist Mono',ui-monospace,monospace}
+.how code{color:var(--ink);font-size:14px}
+.grp{margin-top:30px}
+.grp h2 small{font-weight:400;color:var(--mute);font-size:15px;margin-left:8px}
+.grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.it{background:var(--panel);padding:14px 16px}
+.it .n{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.cmd{font-weight:500;font-size:15px;overflow-wrap:anywhere}
+.tag{font-size:12px;padding:1px 7px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.m{border-color:var(--acc);color:var(--acc)}
+.it p{margin:4px 0 0;font-size:15px}
+.req{font-size:13.5px;color:var(--mute);margin-top:6px}
+.req em{color:var(--ink)}
+.empty{padding:40px 0;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+</style>
+
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>Manuale di ECC<br>nel progetto AIIMPACT</h1>
+    <p class="lede">Everything Claude Code v2.2.3, profilo <b>core</b>, installato in <b>.claude/</b>: <b>54 skill</b>, <b>99 comandi</b> e <b>72 agenti</b>. Qui trovi cosa fa ciascuno, quando usarlo e cosa richiede per funzionare.</p>
+  </div>
+  <div class="scales" id="scales"></div>
+</div></header>
+
+<div class="tools band"><div class="wrap">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <input id="q" type="search" placeholder="Cerca per nome o funzione, es. review, test, python, memoria" autocomplete="off">
+  <span class="count" id="count"></span>
+  <button class="clear" id="clear" hidden>Azzera filtri</button>
+</div></div>
+
+<section class="band" style="padding-bottom:0"><div class="wrap">
+  <h2>Come si usano</h2>
+  <div class="how">
+    <div><h3>Skill</h3><p>Sono istruzioni che Claude carica da solo quando il compito corrisponde alla descrizione. Puoi anche chiamarle per nome: <code>/tdd-workflow</code> oppure “usa la skill tdd-workflow”.</p></div>
+    <div><h3>Comandi</h3><p>Si lanciano scrivendo <code>/nome</code> nella chat, ad esempio <code>/plan</code> o <code>/code-review 12</code>. Molti delegano il lavoro a un agente specifico, indicato nella scheda.</p></div>
+    <div><h3>Agenti</h3><p>Sono sotto-agenti specializzati che Claude avvia per una parte del lavoro, ognuno con il proprio modello. Puoi chiederli in modo esplicito: “fai rivedere il codice a python-reviewer”.</p></div>
+    <div><h3>Hook non installati</h3><p>Il profilo è stato installato senza il motore degli hook. Le voci che dipendono da hook, CLI esterne o connettori lo indicano in “Richiede”.</p></div>
+  </div>
+</div></section>
+
+<main class="band"><div class="wrap" id="list"></div>
+<div class="wrap"><p class="note" style="margin-top:28px">Fonte: le descrizioni ufficiali nei file <span class="cmd">.claude/skills/*/SKILL.md</span>, <span class="cmd">.claude/commands/*.md</span> e <span class="cmd">.claude/agents/*.md</span> del commit 4adeee6 di affaan-m/ecc, tradotte e riassunte. I raggruppamenti per categoria sono miei e non fanno parte di ECC. <em>Le note su “Richiede” riportano solo quello che i file dichiarano: non ho provato le singole voci.</em></p></div></main>
+
+<script>
+{
+const S=[
+// [nome, categoria, descrizione, richiede]
+["agent-introspection-debugging","Debug e verifica","Procedura per diagnosticare un agente che ha fallito: raccoglie le prove, individua la causa, recupera in modo controllato e scrive un rapporto, invece di riprovare alla cieca."],
+["agent-self-evaluation","Debug e verifica","Dopo un lavoro importante l'agente si dà un voto da 1 a 5 su accuratezza, completezza, chiarezza, utilità pratica e sintesi, motivando ogni voto e proponendo miglioramenti."],
+["agent-sort","Configurazione ECC","Analizza il repository e divide skill, comandi, regole e hook in “uso quotidiano” e “biblioteca”, per installare solo ciò che serve davvero al progetto."],
+["ai-regression-testing","Test e qualità","Strategie di test di regressione per codice scritto con l'AI: test delle API senza database, controlli automatici dei bug e trappole per i punti ciechi quando lo stesso modello scrive e rivede."],
+["architecture-decision-records","Pianificazione e prodotto","Registra le decisioni architetturali come file ADR numerati in docs/adr/, con contesto, alternative, conseguenze e indice. Si attiva con frasi come “registra questa decisione”."],
+["brownfield-retrospective","Pianificazione e prodotto","Applica il metodo ECC a posteriori su un progetto esistente: fotografa lo stato attuale, ricostruisce le decisioni passate, elenca le lacune su quattro assi e le corregge con piano, TDD e review."],
+["browser-qa","Test e qualità","Verifica l'interfaccia dopo un deploy con un browser automatizzato: errori in console, Core Web Vitals, form e login, screenshot su tre larghezze, accessibilità con axe-core. Chiude con SHIP o DO-NOT-SHIP.","un MCP di automazione browser (Playwright, Puppeteer o Claude in Chrome)"],
+["ck","Memoria e sessioni","Context Keeper: memoria persistente per progetto con i comandi /ck init, save, resume, info, list, forget e migrate, per riprendere il lavoro senza rispiegare il contesto.","Node.js; il riepilogo automatico a inizio sessione richiede il suo hook SessionStart"],
+["click-path-audit","Debug e verifica","Segue ogni pulsante dell'interfaccia lungo tutta la sequenza di cambi di stato, per trovare bug dove le funzioni singolarmente vanno ma insieme si annullano o lasciano la UI incoerente."],
+["code-tour","Documentazione e Git","Crea file CodeTour (.tour): percorsi guidati passo passo nel codice, con riferimenti a file e righe, per onboarding, architettura, PR o analisi di un problema."],
+["codebase-onboarding","Documentazione e Git","Analizza un codice sconosciuto e produce una guida d'ingresso: mappa dell'architettura, punti di ingresso, convenzioni e un primo CLAUDE.md."],
+["codehealth-mcp","Test e qualità","Misura la salute strutturale del codice con CodeScene prima e dopo le modifiche e blocca commit o PR che la peggiorano.","il server MCP di CodeScene"],
+["config-gc","Configurazione ECC","Pulizia periodica della configurazione in ~/.claude: trova skill, memorie, hook, permessi e server MCP doppi, vecchi o inutili e li rimuove solo dopo conferma, uno per uno."],
+["configure-ecc","Configurazione ECC","Procedura guidata in chat per installare, aggiornare, riparare o spostare ECC: sceglie ambito (utente, progetto, locale) e livello degli hook, mostra l'anteprima, applica e verifica."],
+["context-budget","Configurazione ECC","Dice quanto contesto resta usando il contatore nativo, e solo su richiesta esplicita fa un controllo di quanto occupano i componenti installati."],
+["continuous-learning","Memoria e sessioni","Versione 1, deprecata. Non va usata: le richieste vengono girate a continuous-learning-v2."],
+["continuous-learning-v2","Memoria e sessioni","Osserva le sessioni e crea “istinti”: piccole regole apprese con un punteggio di fiducia, separate per progetto, che poi possono diventare skill, comandi o agenti.","gli hook ECC (non installati in questo profilo)"],
+["conventional-commit-review","Documentazione e Git","Esamina le modifiche in stage e scrive un messaggio di commit nel formato Conventional Commits, con tipo, ambito e lunghezza corretti."],
+["council","Multi-agente e loop","Convoca un “consiglio” di quattro voci per decisioni ambigue o scelte sì/no, così il disaccordo emerge in modo strutturato prima di decidere."],
+["council-multi-model","Multi-agente e loop","Aggiunge al consiglio una critica esterna fatta da Codex (OpenAI). Chiede il consenso prima di inviare la bozza della decisione.","Codex CLI e il tuo consenso a inviare dati a OpenAI"],
+["deepseek-harness-setup","Configurazione ECC","Installazione e uso di ECC su DeepSeek Harness: cartelle delle skill, ponte per gli hook, aggiornamenti e diagnosi quando skill o hook non compaiono."],
+["delivery-gate","Test e qualità","Impedisce a Claude di dichiarare finito il lavoro finché i controlli di qualità non passano: rileva frasi di autogiustificazione, registri di apprendimento non aggiornati e disco quasi pieno.","va collegato come hook Stop; script Python"],
+["dev-team","Multi-agente e loop","Simula una riunione di team: PM, architetto, sviluppatore e QA rispondono allo stesso problema nella stessa sessione."],
+["e2e-testing","Test e qualità","Schemi per i test end-to-end con Playwright: Page Object Model, configurazione, integrazione CI, gestione degli artefatti e strategie contro i test instabili."],
+["ecc-guide","Configurazione ECC","Risponde alle domande su ECC leggendo i file realmente installati (agenti, skill, comandi, hook, profili), non a memoria. Utile per sapere quale strumento usare."],
+["ecc-recipes","Configurazione ECC","Dato un flusso di lavoro descritto a parole, indica quali comandi usare, in che ordine e quando fermarsi. Dà solo consigli, non esegue nulla."],
+["error-handling","Sviluppo","Schemi per gestire gli errori in TypeScript, Python e Go: errori tipizzati, error boundary, retry, circuit breaker e messaggi d'errore per l'utente."],
+["eval-harness","Test e qualità","Sviluppo guidato dalle valutazioni: definisce prima i criteri di successo, li valuta con codice, modello, regole o persone e misura l'affidabilità con pass@k e pass^k."],
+["git-workflow","Documentazione e Git","Buone pratiche Git: strategie di branch, convenzioni dei commit, pulizia della cronologia prima della PR, merge o rebase, risoluzione dei conflitti."],
+["growth-log","Memoria e sessioni","Scrive voci di apprendimento dopo un lavoro difficile: causa, regola riutilizzabile e segnale per riconoscere il caso, in 4-8 frasi e senza tono da diario."],
+["hookify-rules","Hook e regole","Spiega come scrivere regole hookify: file markdown che intercettano comandi, file, prompt o fine lavoro e mostrano un avviso o bloccano l'azione (es. vietare modifiche a .env).","il plugin hookify"],
+["inherit-legacy-style","Sviluppo","Su progetti scritti a mano studia le convenzioni non scritte, risolve i dubbi con te uno alla volta e produce .ai-style-rules.md, così l'AI non cambia lo stile."],
+["intent-driven-development","Pianificazione e prodotto","Trasforma richieste vaghe o rischiose (sicurezza, dati, migrazioni, integrazioni) in criteri di accettazione chiari e verificabili prima di scrivere codice."],
+["iterative-retrieval","Multi-agente e loop","Metodo per dare a un sotto-agente il contesto giusto affinando la ricerca in più passaggi, quando gli manca ciò che serve."],
+["living-docs-governance","Documentazione e Git","Evita che la documentazione invecchi: assegna ai documenti esistenti ruoli chiari (regole, mappa, stato, storia) e li collega all'agente come fonte ufficiale."],
+["loop-design-check","Multi-agente e loop","Progetta o controlla un loop autonomo di agenti contro i rischi tipici: girare a vuoto, ingannare il verificatore, portare a termine una risposta sbagliata."],
+["plan-canvas","Pianificazione e prodotto","Apre un piano o una pagina HTML in un browser locale dove puoi annotare gli elementi, scrivere in chat e approvare o chiedere modifiche.","un browser locale"],
+["plankton-code-quality","Test e qualità","Qualità del codice al momento della scrittura con Plankton: formattazione, linting e correzioni automatiche a ogni modifica di file.","Plankton e gli hook di modifica file"],
+["product-lens","Pianificazione e prodotto","Verifica il perché prima di costruire: diagnosi stile YC con PRODUCT-BRIEF.md e raccomandazione go/no-go, segnali di product-market fit, tempo al primo valore, priorità ICE."],
+["production-audit","Test e qualità","Controllo di prontezza per la produzione basato solo su prove locali, senza inviare il codice a servizi esterni: “cosa si rompe in produzione?”."],
+["repo-scan","Configurazione ECC","Non fa l'analisi: installa la skill esterna repo-scan da un commit fissato e verificabile, che poi esegue l'audit del codice.","installazione della skill esterna"],
+["rules-distill","Hook e regole","Esamina le skill, trova i principi che si ripetono e li trasforma in regole: aggiunge, corregge o crea file di regole."],
+["santa-method","Multi-agente e loop","Verifica avversariale: due revisori indipendenti con gli stessi criteri devono approvare entrambi; altrimenti si corregge e si rivede, con escalation umana dopo un limite."],
+["skill-comply","Debug e verifica","Controlla se agenti e skill seguono davvero le loro istruzioni: genera scenari a tre livelli di rigidità, li esegue e riporta le percentuali di aderenza con la cronologia degli strumenti."],
+["skill-host-compat","Configurazione ECC","Controlla che le skill ECC abbiano intestazioni compatibili anche con Codex e Cursor prima di proporle in una PR."],
+["skill-scout","Configurazione ECC","Prima di creare una nuova skill cerca se ne esiste già una: localmente, nei marketplace, su GitHub e sul web."],
+["skill-stocktake","Configurazione ECC","Inventario di qualità di skill e comandi: scansione rapida delle sole modifiche o revisione completa a lotti con sotto-agenti."],
+["story-lifecycle","Pianificazione e prodotto","Gestione su file di epic, user story e sprint, senza Jira o Linear: crea, assegna e porta avanti l'implementazione storia per storia."],
+["strategic-compact","Memoria e sessioni","Suggerisce quando compattare il contesto a mano, nei punti naturali tra una fase e l'altra, invece di lasciarlo alla compattazione automatica."],
+["tdd-workflow","Test e qualità","Sviluppo guidato dai test: prima un test che fallisce, poi il minimo codice per farlo passare, poi il refactoring, con copertura oltre l'80% tra unit, integrazione ed E2E."],
+["ui-canvas","Pianificazione e prodotto","Mostra un mockup di componente in un browser locale dove lo modifichi direttamente (sposti, ridimensioni, cambi testi e stili) su più viewport; poi Claude lo traduce nel componente vero.","un browser locale"],
+["unified-memory","Memoria e sessioni","Memoria condivisa e consultabile tra Claude, Codex, Cursor, OpenCode e altri agenti tramite l'ECC Memory Vault locale, per passaggi di consegne e ripresa del lavoro."],
+["verification-loop","Test e qualità","Verifica in sei fasi del lavoro svolto: build, controllo dei tipi, lint, test con copertura, ricerca di problemi di sicurezza e revisione del diff, con esito PASS o FAIL."],
+["windows-desktop-e2e","Test e qualità","Test end-to-end per app desktop Windows (WPF, WinForms, Win32, Qt) con pywinauto e Windows UI Automation.","Windows e pywinauto"]
+];
+const C=[
+// [nome, categoria, descrizione, richiede, agente]
+["aside","Sessioni e utilità","Risponde a una domanda veloce fuori tema senza perdere il filo del lavoro in corso, poi riprende da dove era."],
+["astra-review","Review","Manda il codice scritto da Claude a un modello OpenAI (tramite Codex CLI) per una revisione indipendente, poi corregge ciò che emerge.","Codex CLI e account OpenAI"],
+["auto-update","Configurazione ECC","Scarica le ultime modifiche di ECC e reinstalla le destinazioni già gestite."],
+["build-fix","Build e correzione errori","Riconosce il sistema di build e corregge gli errori di build e di tipo un po' alla volta, con modifiche minime e sicure.",null,"build-error-resolver"],
+["checkpoint","Sessioni e utilità","Crea, verifica o elenca dei checkpoint del lavoro dopo aver eseguito i controlli."],
+["code-review","Review","Revisione delle modifiche locali o di una PR GitHub (passa numero o URL) con una checklist passo passo.",null,"code-reviewer"],
+["cost-report","Sessioni e utilità","Report locale dei costi di Claude Code, in terminale o in CSV, dal registro del cost-tracker.","l'hook cost-tracker (non installato)"],
+["cpp-build","Build e correzione errori","Corregge errori di build C++, CMake e linker con interventi mirati.",null,"cpp-build-resolver"],
+["cpp-review","Review","Revisione C++: sicurezza della memoria, idiomi moderni, concorrenza e sicurezza.",null,"cpp-reviewer"],
+["cpp-test","Test e TDD","TDD in C++: prima i test GoogleTest, poi il codice; copertura con gcov/lcov."],
+["ecc-guide","Configurazione ECC","Porta d'ingresso alla skill ecc-guide: naviga agenti, skill, comandi, hook e profili realmente installati."],
+["epic-claim","Epic su GitHub","Prende in carico un'issue epic, registra lo stato di coordinamento e sincronizza la proprietà locale.","accesso GitHub"],
+["epic-decompose","Epic su GitHub","Scompone un'epic in task figli senza creare i relativi branch.","accesso GitHub"],
+["epic-publish","Epic su GitHub","Pubblica sull'issue e nella cache locale un aggiornamento dell'epic già validato.","accesso GitHub"],
+["epic-review","Epic su GitHub","Segna un'epic come revisione richiesta, approvata o con modifiche richieste.","accesso GitHub"],
+["epic-sync","Epic su GitHub","Sincronizza testo, etichette e stato locale delle epic da GitHub.","accesso GitHub"],
+["epic-unblock","Epic su GitHub","Controlla le epic bloccate e riapre quelle le cui dipendenze sono state chiuse.","accesso GitHub"],
+["epic-validate","Epic su GitHub","Verifica che un'epic sia pronta: dipendenze e regole di coordinamento.","accesso GitHub"],
+["evolve","Istinti e apprendimento","Analizza gli istinti appresi e propone o genera strutture più evolute (skill, comandi, agenti).","continuous-learning-v2 con hook"],
+["fastapi-review","Review","Revisione di un'app FastAPI: architettura, async, dependency injection, schemi Pydantic, sicurezza, prestazioni e testabilità.",null,"fastapi-reviewer"],
+["feature-dev","Pianificazione e orchestrazione","Sviluppo guidato di una funzionalità partendo dalla comprensione del codice esistente e dall'architettura.",null,"code-explorer, code-architect"],
+["flutter-build","Build e correzione errori","Corregge errori dell'analizzatore Dart e di build Flutter un po' alla volta.",null,"dart-build-resolver"],
+["flutter-review","Review","Revisione Flutter/Dart: widget, gestione dello stato, prestazioni, accessibilità e sicurezza.",null,"flutter-reviewer"],
+["flutter-test","Test e TDD","Esegue i test Flutter/Dart (unit, widget, golden, integrazione), riporta i fallimenti e li corregge."],
+["gan-build","Multi-agente e loop","Ciclo generatore/valutatore per implementare: un agente costruisce, uno valuta con punteggio, per un numero limitato di iterazioni.",null,"gan-planner, gan-generator, gan-evaluator"],
+["gan-design","Multi-agente e loop","Lo stesso ciclo generatore/valutatore applicato al design di frontend e lavoro visivo.",null,"gan-generator, gan-evaluator"],
+["go-build","Build e correzione errori","Corregge errori di build Go, avvisi di go vet e del linter.",null,"go-build-resolver"],
+["go-review","Review","Revisione Go: idiomi, concorrenza, gestione degli errori e sicurezza.",null,"go-reviewer"],
+["go-test","Test e TDD","TDD in Go: prima test a tabella, poi il codice; copertura oltre l'80% con go test -cover."],
+["gradle-build","Build e correzione errori","Corregge errori di build Gradle per progetti Android e Kotlin Multiplatform."],
+["harness-audit","Configurazione ECC","Audit deterministico del repository: restituisce un punteggio di prontezza con le priorità d'intervento."],
+["hookify","Hook e regole","Crea regole che impediscono comportamenti indesiderati, partendo dalla conversazione o da una tua istruzione.","il plugin hookify","conversation-analyzer"],
+["hookify-configure","Hook e regole","Attiva o disattiva le regole hookify in modo interattivo.","il plugin hookify"],
+["hookify-help","Hook e regole","Spiega come funziona il sistema hookify.","il plugin hookify"],
+["hookify-list","Hook e regole","Elenca tutte le regole hookify configurate.","il plugin hookify"],
+["instinct-export","Istinti e apprendimento","Esporta su file gli istinti del progetto o globali.","continuous-learning-v2"],
+["instinct-import","Istinti e apprendimento","Importa istinti da un file o da un URL nel progetto o a livello globale.","continuous-learning-v2"],
+["instinct-status","Istinti e apprendimento","Mostra gli istinti appresi (progetto e globali) con il loro livello di fiducia.","continuous-learning-v2"],
+["issue-review","Review","Esamina un'issue GitHub come si fa con una PR: la verifica sul codice, cerca duplicati e correzioni già fatte, assegna gravità e prepara una risposta. Pubblica solo se lo chiedi.","accesso GitHub"],
+["jira","Sessioni e utilità","Legge un ticket Jira, analizza i requisiti, aggiorna lo stato o aggiunge commenti.","MCP o API REST di Jira"],
+["kotlin-build","Build e correzione errori","Corregge errori di build Kotlin/Gradle, avvisi del compilatore e problemi di dipendenze.",null,"kotlin-build-resolver"],
+["kotlin-review","Review","Revisione Kotlin: idiomi, null safety, coroutine e sicurezza.",null,"kotlin-reviewer"],
+["kotlin-test","Test e TDD","TDD in Kotlin: prima i test Kotest, poi il codice; copertura oltre l'80% con Kover."],
+["learn","Istinti e apprendimento","Estrae dalla sessione corrente schemi riutilizzabili e, se approvi, li salva come skill o linee guida."],
+["learn-eval","Istinti e apprendimento","Come /learn, ma valuta prima la qualità di ciò che ha estratto e decide se salvarlo a livello globale o di progetto."],
+["loop-start","Multi-agente e loop","Prepara un loop autonomo con impostazioni di sicurezza e condizioni di arresto esplicite, poi stampa i comandi per avviarlo e monitorarlo.",null,"loop-operator"],
+["loop-status","Multi-agente e loop","Mostra stato, avanzamento e segnali di errore dei loop attivi e suggerisce come intervenire.",null,"loop-operator"],
+["marketing-campaign","Sessioni e utilità","Da una descrizione del prodotto produce una campagna completa: posizionamento, landing page, email, post social, annunci, script video e calendario. Può anche valutare testi esistenti.",null,"marketing-agent"],
+["model-route","Sessioni e utilità","Consiglia il livello di modello più adatto al compito in base a complessità, rischio e budget."],
+["multi-backend","Multi-modello","Flusso multi-modello dedicato al backend: API, algoritmi, dati e logica di business.","runtime esterno ccg-workflow"],
+["multi-execute","Multi-modello","Esegue un piano multi-modello lasciando a Claude l'unico permesso di scrivere sui file.","runtime esterno ccg-workflow"],
+["multi-frontend","Multi-modello","Flusso multi-modello dedicato al frontend: componenti, layout, animazioni e rifinitura.","runtime esterno ccg-workflow"],
+["multi-plan","Multi-modello","Crea un piano con due modelli (Codex e Antigravity) senza toccare il codice. Per un piano con un solo modello usa /plan.","runtime esterno ccg-workflow"],
+["multi-workflow","Multi-modello","Flusso multi-modello completo: ricerca, piano, esecuzione, ottimizzazione e revisione.","runtime esterno ccg-workflow"],
+["orch-add-feature","Pianificazione e orchestrazione","Costruisce una nuova funzionalità da capo a fondo: ricerca, piano, TDD, revisione e commit solo se i controlli passano."],
+["orch-build-mvp","Pianificazione e orchestrazione","Da un documento di specifica crea un MVP funzionante: lo divide in parti, imposta lo scheletro, TDD, revisione e commit controllato (usa il ciclo GAN)."],
+["orch-change-feature","Pianificazione e orchestrazione","Modifica una funzionalità esistente: aggiorna i test al nuovo comportamento, cambia il codice, revisione e commit controllato."],
+["orch-fix-defect","Pianificazione e orchestrazione","Corregge un bug: lo riproduce con un test che fallisce, lo sistema finché il test passa, revisione e commit controllato."],
+["orch-refine-code","Pianificazione e orchestrazione","Refactoring senza cambiare il comportamento: controlla che i test passino, ristruttura, li mantiene verdi, revisione e commit controllato."],
+["orch-review","Review","Revisione avversariale su più dimensioni di un diff o di una PR, che separa i problemi bloccanti dai consigli."],
+["plan-canvas","Pianificazione e orchestrazione","Apre un piano nel Plan Canvas del browser per annotarlo e approvarlo.","un browser locale"],
+["plan-prd","Pianificazione e orchestrazione","Scrive un PRD essenziale centrato sul problema e lo passa a /plan."],
+["plan","Pianificazione e orchestrazione","Riformula i requisiti, valuta i rischi e crea un piano passo passo. Aspetta la tua conferma prima di toccare il codice.",null,"planner"],
+["pm2","Sessioni e utilità","Analizza il progetto e genera i comandi PM2 per i servizi frontend, backend o database rilevati."],
+["pr","Documentazione e Git","Crea una pull request GitHub dal branch corrente: trova il template, analizza le modifiche e fa il push.","accesso GitHub"],
+["project-init","Configurazione ECC","Riconosce lo stack del progetto e propone, senza applicarlo, un piano di installazione ECC su misura."],
+["projects","Istinti e apprendimento","Elenca i progetti conosciuti con le statistiche dei loro istinti.","continuous-learning-v2"],
+["promote","Istinti e apprendimento","Porta gli istinti di un progetto a livello globale.","continuous-learning-v2"],
+["prp-commit","Documentazione e Git","Commit veloce: descrivi a parole cosa includere e lui seleziona i file."],
+["prp-implement","Pianificazione e orchestrazione","Esegue un piano di implementazione con cicli di verifica rigorosi."],
+["prp-plan","Pianificazione e orchestrazione","Piano di implementazione dettagliato con analisi del codice ed estrazione degli schemi esistenti."],
+["prp-pr","Documentazione e Git","Alias di /pr da usare all'interno del flusso PRP.","accesso GitHub"],
+["prp-prd","Pianificazione e orchestrazione","Generatore interattivo di PRD, centrato sul problema e sulle ipotesi, con domande e risposte."],
+["prune","Istinti e apprendimento","Cancella gli istinti in attesa da più di 30 giorni e mai promossi.","continuous-learning-v2"],
+["python-review","Review","Revisione Python: PEP 8, type hint, sicurezza e idiomi.",null,"python-reviewer"],
+["quality-gate","Review","Esegue il controllo di formattazione ECC su un singolo file e indica come sistemarlo."],
+["react-build","Build e correzione errori","Corregge build React (Vite, webpack, Next.js, CRA, Parcel, esbuild, Bun): errori JSX/TSX, hydration, confini server/client.",null,"react-build-resolver"],
+["react-review","Review","Revisione React: hook, prestazioni di rendering, componenti server/client, accessibilità e sicurezza.",null,"react-reviewer"],
+["react-test","Test e TDD","TDD in React: prima i test con React Testing Library centrati su comportamento e accessibilità, poi i componenti; riconosce Vitest o Jest."],
+["refactor-clean","Review","Trova e rimuove il codice morto in sicurezza, con una verifica dopo ogni modifica.",null,"refactor-cleaner"],
+["resume-session","Sessioni e utilità","Carica l'ultimo salvataggio da ~/.claude/session-data/ e riprende il lavoro con tutto il contesto."],
+["review-pr","Review","Revisione completa di una PR con più agenti specializzati in parallelo.","accesso GitHub","code-reviewer, comment-analyzer, pr-test-analyzer, silent-failure-hunter, type-design-analyzer, code-simplifier"],
+["rust-build","Build e correzione errori","Corregge errori di build Rust, problemi del borrow checker e delle dipendenze.",null,"rust-build-resolver"],
+["rust-review","Review","Revisione Rust: ownership, lifetime, gestione degli errori, uso di unsafe e idiomi.",null,"rust-reviewer"],
+["rust-test","Test e TDD","TDD in Rust: prima i test, poi il codice; copertura oltre l'80% con cargo-llvm-cov."],
+["santa-loop","Review","Due revisori indipendenti devono approvare entrambi prima che il codice venga rilasciato; altrimenti si corregge e si ripete.","due modelli revisori tramite CLI"],
+["save-session","Sessioni e utilità","Salva lo stato della sessione in un file datato in ~/.claude/session-data/ per riprenderla in seguito."],
+["security-scan","Review","Esegue AgentShield su agenti, hook, MCP, permessi e segreti per trovare configurazioni rischiose.","AgentShield"],
+["sessions","Sessioni e utilità","Gestisce la cronologia delle sessioni, i loro alias e metadati."],
+["setup-pm","Configurazione ECC","Imposta il gestore di pacchetti preferito: npm, pnpm, yarn o bun."],
+["skill-create","Istinti e apprendimento","Studia la cronologia Git locale per ricavare gli schemi di codice e generare nuovi file SKILL.md."],
+["skill-health","Configurazione ECC","Cruscotto numerico delle skill: utilizzo e percentuali di successo con grafici."],
+["skill-host-compat","Configurazione ECC","Controlla che le skill siano compatibili con Codex e Cursor prima di una PR."],
+["test-coverage","Test e TDD","Analizza la copertura dei test, individua le lacune e genera i test mancanti fino alla soglia richiesta."],
+["token-card","Sessioni e utilità","Crea una scheda con le statistiche dei token dai log locali e la committa nel repository."],
+["ui-canvas","Pianificazione e orchestrazione","Apre un mockup di componente nell'UI Canvas del browser dove lo modifichi a mano e lo provi su più viewport.","un browser locale"],
+["update-codemaps","Documentazione e Git","Analizza la struttura del progetto e genera mappe dell'architettura compatte.",null,"doc-updater"],
+["update-docs","Documentazione e Git","Allinea la documentazione alle fonti ufficiali: script, schemi, route ed export.",null,"doc-updater"],
+["vue-review","Review","Revisione Vue: Composition API, reattività, composable, sicurezza dei template, accessibilità e prestazioni.",null,"vue-reviewer"]
+];
+const A=[
+// [nome, categoria, descrizione, modello, richiede]
+["a11y-architect","Specialisti di dominio","Esperto di accessibilità WCAG 2.2 per web e app native: da usare quando si progettano componenti UI, design system o si verifica l'inclusività.","sonnet"],
+["agent-evaluator","Test e qualità","Valuta il risultato di un agente su cinque assi (accuratezza, completezza, chiarezza, utilità, sintesi).","sonnet"],
+["architect","Pianificazione e architettura","Specialista di architettura software: progettazione di sistemi, scalabilità e decisioni tecniche su nuove funzionalità o grandi refactoring.","opus"],
+["bengali-reviewer","Specialisti di dominio","Rivede il codice che gestisce testo bengalese: correttezza Unicode, normalizzazione e internazionalizzazione.","sonnet"],
+["build-error-resolver","Correzione build","Risolve errori di build e TypeScript con modifiche minime, senza cambiare l'architettura, per tornare velocemente a una build funzionante.","sonnet"],
+["chief-of-staff","Specialisti di dominio","Assistente per la comunicazione: smista email, Slack, LINE e Messenger in quattro livelli di priorità, prepara bozze di risposta e controlla i follow-up.","sonnet"],
+["code-architect","Pianificazione e architettura","Progetta l'architettura di una funzionalità partendo dagli schemi del codice esistente: file, interfacce, flusso dei dati e ordine di costruzione.","sonnet"],
+["code-explorer","Pianificazione e architettura","Analizza a fondo funzionalità esistenti seguendo i percorsi di esecuzione, gli strati e le dipendenze, per preparare nuovi sviluppi.","sonnet"],
+["code-reviewer","Review generale","Revisore generale per qualità, sicurezza e manutenibilità; ECC lo indica come obbligatorio dopo ogni modifica al codice.","sonnet"],
+["code-simplifier","Review generale","Semplifica il codice rendendolo più chiaro e coerente senza cambiarne il comportamento, partendo dalle modifiche recenti.","sonnet"],
+["comment-analyzer","Review generale","Controlla che i commenti nel codice siano corretti, completi e non obsoleti.","haiku"],
+["commit-reviewer","Review generale","Esamina il diff in stage e scrive un messaggio Conventional Commits coerente con lo stile del repository.","sonnet"],
+["conversation-analyzer","Test e qualità","Analizza le conversazioni per trovare comportamenti da prevenire con un hook. Usato da /hookify.","haiku"],
+["cpp-build-resolver","Correzione build","Risolve errori di build C++, CMake, linker e template con modifiche minime.","sonnet"],
+["cpp-reviewer","Review per linguaggio","Revisore C++: sicurezza della memoria, C++ moderno, concorrenza e prestazioni.","sonnet"],
+["csharp-reviewer","Review per linguaggio","Revisore C#: convenzioni .NET, async, sicurezza, nullable reference types e prestazioni.","sonnet"],
+["dart-build-resolver","Correzione build","Risolve errori di dart analyze, compilazione Flutter, conflitti pub e build_runner.","sonnet"],
+["database-reviewer","Specialisti di dominio","Specialista PostgreSQL: ottimizzazione delle query, schema, migrazioni, sicurezza e prestazioni.","sonnet"],
+["django-build-resolver","Correzione build","Risolve errori Django/Python: pip o Poetry, conflitti di migrazione, import, configurazione e collectstatic.","sonnet"],
+["django-reviewer","Review per linguaggio","Revisore Django: ORM, Django REST Framework, sicurezza delle migrazioni e configurazioni pericolose.","sonnet"],
+["doc-updater","Documentazione","Aggiorna documentazione e codemap: genera docs/CODEMAPS e aggiorna README e guide. Usato da /update-codemaps e /update-docs.","haiku"],
+["docs-lookup","Documentazione","Quando chiedi come usare una libreria o un'API, recupera la documentazione aggiornata con Context7 e risponde con esempi.","haiku","il server MCP Context7"],
+["e2e-runner","Test e qualità","Specialista dei test end-to-end con Vercel Agent Browser o Playwright: crea, mantiene ed esegue i test e isola quelli instabili.","sonnet"],
+["fastapi-reviewer","Review per linguaggio","Revisore FastAPI: async, dependency injection, Pydantic, sicurezza, qualità OpenAPI e test.","sonnet"],
+["flutter-reviewer","Review per linguaggio","Revisore Flutter/Dart: widget, gestione dello stato, prestazioni, accessibilità e architettura.","sonnet"],
+["fsharp-reviewer","Review per linguaggio","Revisore F#: idiomi funzionali, sicurezza dei tipi, pattern matching e prestazioni.","sonnet"],
+["gan-evaluator","Ciclo GAN","Nel ciclo GAN prova l'applicazione in esecuzione con Playwright, la valuta con dei criteri e dà indicazioni al generatore.","sonnet"],
+["gan-generator","Ciclo GAN","Nel ciclo GAN implementa le funzionalità secondo la specifica e itera sui riscontri del valutatore finché raggiunge la soglia.","sonnet"],
+["gan-planner","Ciclo GAN","Nel ciclo GAN trasforma una richiesta di una riga in una specifica completa: funzionalità, sprint, criteri di valutazione e direzione di design.","sonnet"],
+["gdscript-reviewer","Review per linguaggio","Revisore GDScript per Godot 4: tipizzazione, scene e nodi, segnali, ciclo di vita e prestazioni.","sonnet"],
+["go-build-resolver","Correzione build","Risolve errori di build Go, go vet e linter con modifiche minime.","sonnet"],
+["go-reviewer","Review per linguaggio","Revisore Go: idiomi, concorrenza, gestione degli errori e prestazioni.","sonnet"],
+["harmonyos-app-resolver","Review per linguaggio","Esperto HarmonyOS (ArkTS, ArkUI): gestione dello stato V2, navigazione, uso delle API e prestazioni.","sonnet"],
+["harness-optimizer","Test e qualità","Migliora affidabilità e costi della configurazione degli agenti misurandola con valutazioni pass@k e pass^k.","sonnet"],
+["healthcare-reviewer","Specialisti di dominio","Rivede software sanitario: sicurezza clinica, sistemi di supporto alle decisioni cliniche, protezione dei dati sanitari (PHI) e integrità dei dati medici.","opus"],
+["homelab-architect","Rete e infrastruttura","Progetta reti domestiche o di piccoli laboratori dall'inventario hardware, con modifiche a tappe e piani di ritorno.","sonnet"],
+["java-build-resolver","Correzione build","Risolve errori di build Java, Maven e Gradle; riconosce Spring Boot e Quarkus.","sonnet"],
+["java-reviewer","Review per linguaggio","Revisore Java per Spring Boot e Quarkus: architettura a strati, JPA/Panache, MongoDB, sicurezza e concorrenza.","sonnet"],
+["kotlin-build-resolver","Correzione build","Risolve errori di build Kotlin e Gradle con modifiche minime.","sonnet"],
+["kotlin-reviewer","Review per linguaggio","Revisore Kotlin per Android e KMP: idiomi, coroutine, Compose e architettura.","sonnet"],
+["loop-operator","Pianificazione e architettura","Gestisce i loop autonomi di agenti: ne segue l'avanzamento e interviene in sicurezza quando si bloccano.","sonnet"],
+["marketing-agent","Specialisti di dominio","Stratega e copywriter: pianificazione di campagne, pubblico, posizionamento, landing page, email, social, annunci e script video.","sonnet"],
+["mle-reviewer","Specialisti di dominio","Revisore di machine learning in produzione: contratti sui dati, pipeline delle feature, riproducibilità, valutazione, serving, monitoraggio e rollback.","sonnet"],
+["network-architect","Rete e infrastruttura","Progetta architetture di rete aziendali o multi-sede a partire dai requisiti.","sonnet"],
+["network-config-reviewer","Rete e infrastruttura","Rivede configurazioni di router e switch: sicurezza, correttezza, riferimenti obsoleti e comandi rischiosi.","sonnet"],
+["network-troubleshooter","Rete e infrastruttura","Diagnostica problemi di connettività, routing, DNS e interfacce seguendo i livelli OSI, in sola lettura.","sonnet"],
+["opensource-forker","Open source","Prima fase della pubblicazione open source: copia il progetto, toglie segreti e credenziali, sostituisce i riferimenti interni e crea .env.example.","haiku"],
+["opensource-packager","Open source","Terza fase: prepara CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING e i template delle issue.","haiku"],
+["opensource-sanitizer","Open source","Seconda fase: verifica che il fork sia pulito da segreti, dati personali e riferimenti interni, con esito PASS, FAIL o PASS con avvisi.","sonnet"],
+["performance-optimizer","Test e qualità","Analizza e ottimizza le prestazioni: colli di bottiglia, dimensione dei bundle, memory leak e rendering.","sonnet"],
+["php-reviewer","Review per linguaggio","Revisore PHP: PSR-12, sistema dei tipi, Eloquent, sicurezza e prestazioni.","sonnet"],
+["planner","Pianificazione e architettura","Esperto di pianificazione per funzionalità complesse e refactoring; si attiva automaticamente sui compiti di pianificazione. Usato da /plan.","opus"],
+["pr-test-analyzer","Review generale","Valuta qualità e completezza dei test di una PR, guardando se coprono davvero i comportamenti e prevengono bug reali.","sonnet"],
+["python-reviewer","Review per linguaggio","Revisore Python: PEP 8, idiomi, type hint, sicurezza e prestazioni.","sonnet"],
+["pytorch-build-resolver","Correzione build","Risolve errori PyTorch e CUDA: forme dei tensori, dispositivi, gradienti, DataLoader e precisione mista.","sonnet"],
+["rag-pipeline-reviewer","Specialisti di dominio","Rivede pipeline RAG: qualità del recupero, suddivisione dei testi, scelta degli embedding e copertura delle valutazioni.","sonnet"],
+["react-build-resolver","Correzione build","Risolve build React con Vite, webpack, Next.js, CRA, Parcel, esbuild e Bun: JSX/TSX, hydration, confini server/client, tipi e bundle.","sonnet"],
+["react-reviewer","Review per linguaggio","Revisore React: correttezza degli hook, prestazioni di rendering, componenti server/client, accessibilità e sicurezza.","sonnet"],
+["refactor-cleaner","Review generale","Rimuove codice morto e duplicati usando strumenti come knip, depcheck e ts-prune, in modo sicuro.","sonnet"],
+["ruby-reviewer","Review per linguaggio","Revisore Ruby e Rails: idiomi, sicurezza delle query Active Record, impostazioni di sicurezza Rails e qualità dei test.","sonnet"],
+["rust-build-resolver","Correzione build","Risolve errori cargo, del borrow checker e di Cargo.toml.","sonnet"],
+["rust-reviewer","Review per linguaggio","Revisore Rust: ownership, lifetime, gestione degli errori, unsafe e idiomi.","sonnet"],
+["security-reviewer","Review generale","Trova e corregge vulnerabilità nel codice che tocca input utente, autenticazione, API o dati sensibili: segreti esposti, SSRF, injection, crittografia debole.","sonnet"],
+["seo-specialist","Specialisti di dominio","SEO tecnica: audit del sito, meta tag, dati strutturati, Core Web Vitals, sitemap, robots e mappatura delle parole chiave.","sonnet"],
+["silent-failure-hunter","Review generale","Cerca errori silenziosi: eccezioni ignorate, fallback sbagliati e errori non propagati.","sonnet"],
+["spec-miner","Documentazione","Ricava dal codice esistente le specifiche di comportamento in formato OpenSpec (requisiti e invarianti con riferimenti ai test).","opus"],
+["swift-build-resolver","Correzione build","Risolve errori di build Swift e Xcode, dipendenze SPM e firma del codice.","sonnet"],
+["swift-reviewer","Review per linguaggio","Revisore Swift: design orientato ai protocolli, semantica per valore, ARC, Swift Concurrency e idiomi.","sonnet"],
+["tdd-guide","Test e qualità","Impone lo sviluppo guidato dai test (prima i test) su nuove funzionalità, bug e refactoring, con copertura oltre l'80%.","sonnet"],
+["type-design-analyzer","Review generale","Valuta il design dei tipi: incapsulamento, invarianti espresse nel tipo, utilità e controllo.","sonnet"],
+["typescript-reviewer","Review per linguaggio","Revisore TypeScript e JavaScript: sicurezza dei tipi, async, sicurezza Node e web, idiomi.","sonnet"],
+["vue-reviewer","Review per linguaggio","Revisore Vue: Composition API, reattività, architettura dei componenti, sicurezza dei template e prestazioni.","sonnet"]
+];
+const sets={skill:{label:'Skill',rows:S.map(r=>({n:r[0],c:r[1],d:r[2],req:r[3]})),pre:''},cmd:{label:'Comandi',rows:C.map(r=>({n:r[0],c:r[1],d:r[2],req:r[3],ag:r[4]})),pre:'/'},ag:{label:'Agenti',rows:A.map(r=>({n:r[0],c:r[1],d:r[2],m:r[3],req:r[4]})),pre:''}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={tab:'skill',cat:null,q:''};
+try{const h=location.hash.slice(1);if(sets[h])st.tab=h}catch(e){}
+const cats=k=>{const m={};sets[k].rows.forEach(r=>m[r.c]=(m[r.c]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const scales=document.getElementById('scales');
+function drawScales(){
+  scales.innerHTML=Object.keys(sets).map(k=>{const cs=cats(k),tot=sets[k].rows.length;
+    return `<div class="scale"><div class="lab"><b>${sets[k].label}</b><span>${tot}</span></div>
+    <div class="bar">${cs.map(([c,n])=>`<button class="seg${st.tab===k&&st.cat===c?' on':''}" style="flex:${n}" data-k="${k}" data-c="${esc(c)}" title="${esc(c)}: ${n}" aria-label="${esc(c)}, ${n} voci">${n>=6?n:''}</button>`).join('')}</div>
+    <div class="legend">${cs.map(([c,n])=>`<button data-k="${k}" data-c="${esc(c)}" class="${st.tab===k&&st.cat===c?'on':''}">${esc(c)} ${n}</button>`).join('')}</div></div>`}).join('')+'<p class="hint">Clicca una categoria per filtrare l\'elenco.</p>';
+}
+scales.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const same=st.tab===b.dataset.k&&st.cat===b.dataset.c;st.tab=b.dataset.k;st.cat=same?null:b.dataset.c;render();document.querySelector('.tools').scrollIntoView({behavior:'smooth'})});
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=Object.keys(sets).map(k=>`<button role="tab" data-t="${k}">${sets[k].label} ${sets[k].rows.length}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;st.tab=b.dataset.t;st.cat=null;render()});
+const q=document.getElementById('q');q.addEventListener('input',()=>{st.q=q.value.trim().toLowerCase();render()});
+document.getElementById('clear').addEventListener('click',()=>{st.cat=null;st.q='';q.value='';render()});
+function item(k,r){const s=sets[k];
+  return `<div class="it"><div class="n"><span class="cmd">${s.pre}${esc(r.n)}</span>${r.m?`<span class="tag${r.m==='opus'?' m':''}">${esc(r.m)}</span>`:''}</div>
+  <p>${esc(r.d)}</p>
+  ${r.ag?`<div class="req">Agente: <span class="cmd">${esc(r.ag)}</span></div>`:''}
+  ${r.req?`<div class="req">Richiede: <em>${esc(r.req)}</em></div>`:''}</div>`}
+function render(){
+  try{history.replaceState(null,'','#'+st.tab)}catch(e){}
+  [...tabs.children].forEach(b=>{const on=b.dataset.t===st.tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  drawScales();
+  const s=sets[st.tab];
+  const rows=s.rows.filter(r=>(!st.cat||r.c===st.cat)&&(!st.q||(r.n+' '+r.d+' '+r.c+' '+(r.ag||'')).toLowerCase().includes(st.q)));
+  document.getElementById('count').textContent=`${rows.length} di ${s.rows.length}`;
+  document.getElementById('clear').hidden=!(st.cat||st.q);
+  const by={};rows.forEach(r=>(by[r.c]=by[r.c]||[]).push(r));
+  const order=cats(st.tab).map(x=>x[0]).filter(c=>by[c]);
+  document.getElementById('list').innerHTML=rows.length?order.map(c=>`<section class="grp"><h2>${esc(c)}<small>${by[c].length}</small></h2><div class="grid">${by[c].sort((a,b)=>a.n.localeCompare(b.n)).map(r=>item(st.tab,r)).join('')}</div></section>`).join(''):'<p class="empty">Nessuna voce corrisponde. Prova un termine più generico o azzera i filtri.</p>';
+}
+render();
+}
+</script>
+</body>
+</html>
