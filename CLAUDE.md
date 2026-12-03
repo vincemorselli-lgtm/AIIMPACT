@@ -11,23 +11,38 @@ AIIMPACT — "AI impact to the value chain" (from README.md). The topic is analy
 - **Deliverables:** both research (written analysis) and code.
 - **Stack:** Python with Jupyter notebooks.
 - **Language:** English for code, comments, notebooks and docs. (Chat replies follow the language the owner writes in.)
+- **Framework:** Porter's value chain — 5 primary activities (inbound logistics, operations, outbound logistics, marketing and sales, service) and 4 support activities (firm infrastructure, human resource management, technology development, procurement). Map every AI impact onto these activities using the keys in `src/aiimpact/value_chain.py`; do not introduce a different framework without asking.
+- **Tooling:** uv (Python 3.13, pinned in `.python-version`), ruff, pytest, nbstripout.
 
-## Current state
+## Commands
 
-The repository contains only `README.md` and this file. No notebooks, Python package, dependency manifest, tests or linter exist yet.
+```bash
+uv sync                                   # create .venv and install all deps (incl. dev group)
+uv run nbstripout --install --attributes .gitattributes   # once per clone: strip notebook outputs on commit
+uv run jupyter lab                        # open notebooks
+uv run pytest                             # all tests
+uv run pytest tests/test_value_chain.py::test_get_activity   # single test
+uv run ruff check .                       # lint (includes notebooks)
+uv run ruff check --fix . && uv run ruff format .           # autofix + format
+uv add <pkg>                              # runtime dependency
+uv add --dev <pkg>                        # dev-only dependency
+```
 
-- **Environment / install:** none yet.
-- **Run notebooks:** none yet.
-- **Test:** none yet.
-- **Lint / format:** none yet.
+Run `uv run ruff check .` and `uv run pytest` before committing.
 
-Do not invent commands. The Python version, dependency manager (pip/venv, uv, poetry, conda), test runner and linter are not chosen. When they are introduced, replace the lines above with the real commands (including how to run a single test) and add a short architecture section describing where notebooks, reusable code and data live.
+## Layout
 
-## Open decisions (ask the owner, then record the answer here)
+- `src/aiimpact/` — reusable, tested Python code (importable as `aiimpact`). `value_chain.py` defines Porter's activities.
+- `notebooks/` — exploration and analysis. Name them with a numeric prefix (`00_`, `01_`, …). Keep logic in `src/` and import it; notebooks should mostly call functions and show results.
+- `tests/` — pytest tests for `src/`.
+- `data/raw/` — source data as downloaded, never edited. `data/processed/` — derived data. Contents of both are git-ignored; record where each raw file came from (URL, date, licence) in the notebook or report that uses it.
+- `reports/` — written research output (Markdown).
 
-Ask once, write the answer into this file, and stop asking:
+## Code style
 
-1. Which value chain model to use as the framework (e.g. Porter's primary/support activities, or an industry-specific chain).
+- ruff rules E, F, W, I, B, UP; line length 100; target Python 3.13.
+- Type hints on public functions. Prefer dataclasses/enums over loose dicts for domain objects.
+- Notebook outputs are stripped on commit by nbstripout; never commit executed outputs or large data.
 
 ## Working conventions
 
