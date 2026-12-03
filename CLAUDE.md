@@ -4,26 +4,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-AIIMPACT — "AI impact to the value chain" (from README.md). The topic is analytical (how AI changes each stage of a value chain), so expect research and written analysis as well as code.
+AIIMPACT — "AI impact to the value chain" (from README.md). The topic is analytical (how AI changes each stage of a value chain).
+
+## Decisions (confirmed by the owner)
+
+- **Deliverables:** both research (written analysis) and code.
+- **Stack:** Python with Jupyter notebooks.
+- **Language:** English for code, comments, notebooks and docs. (Chat replies follow the language the owner writes in.)
 
 ## Current state
 
-The repository contains only `README.md` and this file. There is no source code, build system, test suite, linter, formatter or dependency manifest yet.
+The repository contains only `README.md` and this file. No notebooks, Python package, dependency manifest, tests or linter exist yet.
 
-- **Build:** none yet.
+- **Environment / install:** none yet.
+- **Run notebooks:** none yet.
 - **Test:** none yet.
 - **Lint / format:** none yet.
 
-Do not invent commands. When a stack is introduced, replace the lines above with the real commands (including how to run a single test) and add a short architecture section.
+Do not invent commands. The Python version, dependency manager (pip/venv, uv, poetry, conda), test runner and linter are not chosen. When they are introduced, replace the lines above with the real commands (including how to run a single test) and add a short architecture section describing where notebooks, reusable code and data live.
 
 ## Open decisions (ask the owner, then record the answer here)
 
-These are not yet decided. Ask once, write the answer into this file, and stop asking:
+Ask once, write the answer into this file, and stop asking:
 
-1. Deliverable type: software (app, dashboard, data pipeline) vs. research/documents vs. both.
-2. Language and stack (e.g. Python + pandas/Jupyter, TypeScript, plain Markdown).
-3. Language for code, comments and docs: English or Italian.
-4. Which value chain model to use as the framework (e.g. Porter's primary/support activities, or an industry-specific chain).
+1. Which value chain model to use as the framework (e.g. Porter's primary/support activities, or an industry-specific chain).
 
 ## Working conventions
 
